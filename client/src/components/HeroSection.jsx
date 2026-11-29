@@ -162,10 +162,10 @@ const HeroSection = () => {
         
         <button
           onClick={(e) => { e.stopPropagation(); navigate(`/movies/${featuredMovie._id}`, { state: { scrollToDate: true } }); }}
-          className="hidden md:flex group items-center gap-2 px-8 py-4 mt-8 text-sm md:text-base font-medium tracking-wide transition-all duration-300 rounded-full cursor-pointer bg-primary text-white hover:bg-white hover:text-black shadow-[0_0_20px_rgba(248,69,101,0.3)] hover:shadow-[0_0_30px_rgba(255,255,255,0.4)] active:scale-95"
+          className="flex items-center gap-2 px-6 py-2.5 md:px-8 md:py-4 mt-5 md:mt-8 text-xs sm:text-sm md:text-base font-semibold tracking-wide transition-all duration-300 rounded-full cursor-pointer bg-primary text-white hover:bg-white hover:text-black shadow-[0_0_20px_rgba(248,69,101,0.4)] hover:shadow-[0_0_30px_rgba(255,255,255,0.4)] active:scale-95"
         >
-          Đặt vé ngay
-          <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+          <span>Đặt vé ngay</span>
+          <ArrowRight className="w-4 h-4 md:w-5 md:h-5 group-hover:translate-x-1 transition-transform" />
         </button>
       </div>
 

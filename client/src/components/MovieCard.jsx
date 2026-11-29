@@ -29,19 +29,19 @@ const MovieCard = ({ movie }) => {
           src={image_base_url + (movie.backdrop_path || movie.poster_path || '')}
           alt={`${movie.title || 'Movie'} poster`}
           loading="lazy"
-          className="object-cover object-right-bottom w-full h-52 cursor-pointer transform group-hover:scale-105 transition-transform duration-700 ease-out bg-black/20"
+          className="object-cover object-center w-full h-40 sm:h-52 cursor-pointer transform group-hover:scale-105 transition-transform duration-700 ease-out bg-black/20"
         />
       </div>
 
-      <p className="mt-3 font-medium tracking-wide truncate text-white group-hover:text-primary transition-colors duration-300">
+      <p className="mt-2.5 sm:mt-3 font-semibold text-xs sm:text-base tracking-wide truncate text-white group-hover:text-primary transition-colors duration-300">
         {movie.title || 'Untitled Movie'}
       </p>
 
-      <p className="mt-1 text-xs font-medium text-gray-500 tracking-wider">
+      <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs font-medium text-gray-500 tracking-wider truncate">
         {movie.release_date
           ? new Date(movie.release_date).getFullYear()
           : "N/A"}{" "}
-        <span className="mx-1.5 opacity-40">•</span>
+        <span className="mx-1 opacity-40">•</span>
         {movie.genres && movie.genres.length > 0
           ? movie.genres
               .slice(0, 2)
@@ -49,17 +49,17 @@ const MovieCard = ({ movie }) => {
               .map((genre) => genre.name)
               .join(" | ")
           : "N/A"}
-        <span className="mx-1.5 opacity-40">•</span> {movie.runtime ? timeFormat(movie.runtime) : "N/A"}
+        <span className="mx-1 opacity-40">•</span> {movie.runtime ? timeFormat(movie.runtime) : "N/A"}
       </p>
 
-      <div className="flex items-center justify-between pb-2 mt-4 relative z-10">
+      <div className="flex items-center justify-between pb-1 mt-3 sm:mt-4 relative z-10">
         <button
           onClick={() => {
             if (movie._id) {
               navigate(`/movies/${movie._id}`, { state: { scrollToDate: true } });
             }
           }}
-          className="px-5 py-2 text-xs font-medium tracking-wide text-white transition-all duration-300 rounded-full cursor-pointer bg-primary hover:bg-white hover:text-black hover:shadow-[0_0_15px_rgba(255,255,255,0.4)] active:scale-95"
+          className="w-full sm:w-auto text-center px-4 sm:px-5 py-2 text-[11px] sm:text-xs font-bold tracking-wide text-white transition-all duration-300 rounded-full cursor-pointer bg-primary hover:bg-white hover:text-black hover:shadow-[0_0_15px_rgba(255,255,255,0.4)] active:scale-95"
         >
           Mua Vé
         </button>

@@ -321,10 +321,13 @@ const SeatLayout = ({ propId, propDate }) => {
       <div className="relative flex flex-col items-center flex-1 max-md:mt-8 z-10">
         <BlurCircle top="-100px" left="-100px" />
 
-        <h1 className="mb-6 text-xl md:text-2xl font-bold flex items-center gap-3 tracking-wide">
+        <h1 className="mb-2 md:mb-6 text-xl md:text-2xl font-bold flex items-center gap-3 tracking-wide">
           <span className="bg-white/10 text-primary border border-primary/30 w-8 h-8 rounded-full flex items-center justify-center text-sm shadow-[0_0_10px_rgba(248,69,101,0.2)]">2</span>
           Chọn ghế ngồi
         </h1>
+        <p className="md:hidden text-[11px] text-gray-400 mb-4 flex items-center gap-1">
+          👈 Vuốt ngang để xem và chọn toàn bộ hàng ghế 👉
+        </p>
 
         <div
           className={`w-full max-w-full overflow-x-auto pb-6 no-scrollbar p-6 md:p-10 rounded-3xl transition-all duration-500 bg-white/5 backdrop-blur-md border border-white/5 shadow-2xl ${

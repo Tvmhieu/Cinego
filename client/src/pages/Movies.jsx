@@ -18,16 +18,16 @@ const Movies = () => {
   }, [searchQuery]);
 
   return filteredShows.length > 0 ? (
-    <div className="relative my-40 mb-60 px-6 md:px-16 lg:px-40 xl:px-44 overflow-hidden min-h-[80vh]">
+    <div className="relative my-28 md:my-40 mb-40 md:mb-60 px-4 sm:px-6 md:px-16 lg:px-40 xl:px-44 overflow-hidden min-h-[80vh]">
       <BlurCircle top="150px" left="0px" />
       <BlurCircle bottom="50px" right="50px" />
 
       <div className="flex items-center justify-between my-4">
-        <h1 className="text-lg font-medium">
+        <h1 className="text-base sm:text-lg font-bold text-white tracking-wide">
           {searchQuery ? `Kết quả tìm kiếm cho: "${searchQuery}"` : "Phim đang chiếu"}
         </h1>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-6">
         {filteredShows.map((movie) => (
           <MovieCard movie={movie} key={movie._id} />
         ))}

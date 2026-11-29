@@ -110,7 +110,7 @@ const AdminSideBar = () => {
         onClick={() => setIsMoreOpen(false)}
       >
         <div 
-          className={`absolute bottom-16 left-0 w-full bg-[#111] border-t border-white/10 rounded-t-3xl p-6 pb-10 flex flex-col gap-2 transition-transform duration-300 shadow-[0_-20px_50px_rgba(0,0,0,0.5)] ${isMoreOpen ? "translate-y-0" : "translate-y-full"}`}
+          className={`absolute bottom-16 left-0 w-full max-h-[85vh] overflow-y-auto no-scrollbar bg-[#111] border-t border-white/10 rounded-t-3xl p-6 pb-12 flex flex-col gap-2 transition-transform duration-300 shadow-[0_-20px_50px_rgba(0,0,0,0.5)] ${isMoreOpen ? "translate-y-0" : "translate-y-full"}`}
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex justify-between items-center mb-4">

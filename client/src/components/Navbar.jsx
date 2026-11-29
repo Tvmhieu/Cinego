@@ -34,10 +34,38 @@ const Navbar = () => {
           onClick={() => setIsOpen(false)}
         />
 
-        {/* Mobile Menu Logo */}
-        <div className="md:hidden w-full px-8 mb-4">
+        {/* Mobile Menu Logo & Search */}
+        <div className="md:hidden w-full px-6 mb-2">
           <h2 className="text-2xl font-black italic tracking-tighter"><span className="text-primary">Cine</span>Go</h2>
-          <div className="w-full h-px bg-white/10 mt-6"></div>
+          
+          {/* Mobile search bar */}
+          <div className="mt-4 relative">
+            <input 
+              type="text" 
+              placeholder="Tìm tên phim..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && searchQuery.trim()) {
+                  navigate(`/movies?search=${encodeURIComponent(searchQuery)}`);
+                  setIsOpen(false);
+                }
+              }}
+              className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-primary transition-colors placeholder:text-gray-400"
+            />
+            <button
+              onClick={() => {
+                if (searchQuery.trim()) {
+                  navigate(`/movies?search=${encodeURIComponent(searchQuery)}`);
+                  setIsOpen(false);
+                }
+              }}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-primary p-1"
+            >
+              <SearchIcon className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="w-full h-px bg-white/10 mt-4"></div>
         </div>
         
         {/* Navigation Links */}
