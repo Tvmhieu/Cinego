@@ -16,6 +16,7 @@ const MyBookings = lazy(() => import("./pages/MyBookings"));
 const Favourite = lazy(() => import("./pages/Favourite"));
 const PaymentResult = lazy(() => import("./pages/Payment"));
 const PaymentQR = lazy(() => import("./pages/PaymentQR"));
+const Concessions = lazy(() => import("./pages/Concessions"));
 
 // Lazy load admin pages
 const Layout = lazy(() => import("./pages/admin/Layout"));
@@ -44,6 +45,7 @@ const App = () => {
           <Route path="/movies" element={<Movies />} />
           <Route path="/movies/:id" element={<MovieDetails />} />
           <Route path="/movies/:id/:date" element={<SeatLayout />} />
+          <Route path="/concessions" element={<Concessions />} />
           <Route path="/my-bookings" element={<MyBookings />} />
           <Route path="/loading/:nextUrl" element={<Loading />} />
           <Route path="/favourite" element={<Favourite />} />

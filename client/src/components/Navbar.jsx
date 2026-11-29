@@ -45,6 +45,7 @@ const Navbar = () => {
           {[
             { label: "Trang chủ", path: "/" },
             { label: "Phim đang chiếu", path: "/movies" },
+            { label: "Bắp & Nước", path: "/concessions" },
             ...(favouriteMovies.length > 0 ? [{ label: "Yêu thích", path: "/favourite" }] : []),
           ].map((link, idx) => (
             <Link
