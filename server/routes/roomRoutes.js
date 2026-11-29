@@ -1,14 +1,14 @@
 import express from "express";
 import { addRoom, getAllRooms, deleteRoom, updateRoom, getRoomStats } from "../controllers/roomControllers.js";
-import { requireAuth } from "@clerk/express";
+import { protectAdmin } from "../middleware/auth.js";
 
 const roomRouter = express.Router();
 
-// Since rooms are managed by admin, we should ideally check admin role, but relying on requireAuth for now
-roomRouter.post("/add", requireAuth(), addRoom);
-roomRouter.get("/all", getAllRooms); // Public or admin? Usually admin, but we keep it open for booking
-roomRouter.delete("/:roomId", requireAuth(), deleteRoom);
-roomRouter.put("/:roomId", requireAuth(), updateRoom);
-roomRouter.get("/stats/:roomId", requireAuth(), getRoomStats);
+// Only admin can add, update, delete or view stats for rooms
+roomRouter.post("/add", protectAdmin, addRoom);
+roomRouter.get("/all", getAllRooms); // Public for seat layouts and booking
+roomRouter.delete("/:roomId", protectAdmin, deleteRoom);
+roomRouter.put("/:roomId", protectAdmin, updateRoom);
+roomRouter.get("/stats/:roomId", protectAdmin, getRoomStats);
 
 export default roomRouter;

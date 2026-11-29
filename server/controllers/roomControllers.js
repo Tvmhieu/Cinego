@@ -29,7 +29,7 @@ export const addRoom = async (req, res) => {
 // Get all rooms
 export const getAllRooms = async (req, res) => {
   try {
-    const rooms = await Room.find({}).sort({ createdAt: -1 });
+    const rooms = await Room.find({ isActive: { $ne: false } }).sort({ createdAt: -1 });
     res.json({ success: true, rooms });
   } catch (error) {
     console.error(error.message);
@@ -37,23 +37,43 @@ export const getAllRooms = async (req, res) => {
   }
 };
 
-// Delete room
+// Delete room (Soft-delete & prevent data loss)
 export const deleteRoom = async (req, res) => {
   try {
     const { roomId } = req.params;
 
-    // Find all shows for this room
-    const shows = await Show.find({ room: roomId });
-    const showIds = shows.map(s => s._id);
+    // Check if there are future shows in this room
+    const upcomingShows = await Show.find({
+      room: roomId,
+      showDateTime: { $gte: new Date() },
+      isCancelled: { $ne: true }
+    });
 
-    // Delete associated bookings and shows
-    if (showIds.length > 0) {
-      await Booking.deleteMany({ show: { $in: showIds } });
-      await Show.deleteMany({ room: roomId });
+    if (upcomingShows.length > 0) {
+      const showIds = upcomingShows.map(s => s._id);
+      const activeBookingsCount = await Booking.countDocuments({
+        show: { $in: showIds },
+        isCancelled: { $ne: true }
+      });
+
+      if (activeBookingsCount > 0) {
+        return res.json({
+          success: false,
+          message: `Không thể xóa phòng này vì đang có ${upcomingShows.length} suất chiếu sắp tới với ${activeBookingsCount} vé đã được đặt! Vui lòng hủy các suất chiếu trước.`
+        });
+      }
     }
 
-    await Room.findByIdAndDelete(roomId);
-    res.json({ success: true, message: "Đã xóa phòng chiếu và các suất chiếu/vé liên quan!" });
+    // Soft delete room so historical reports and past bookings remain intact
+    await Room.findByIdAndUpdate(roomId, { isActive: false });
+
+    // Mark remaining active future shows as cancelled
+    await Show.updateMany(
+      { room: roomId, showDateTime: { $gte: new Date() } },
+      { isCancelled: true, cancellationReason: "Phòng chiếu đã ngưng hoạt động" }
+    );
+
+    res.json({ success: true, message: "Phòng chiếu đã được chuyển sang trạng thái ngưng hoạt động an toàn!" });
   } catch (error) {
     console.error(error.message);
     res.json({ success: false, message: error.message });

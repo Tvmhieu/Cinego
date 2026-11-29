@@ -16,7 +16,8 @@ const roomSchema = new mongoose.Schema(
     name: { type: String, required: true, unique: true },
     rows: { type: Number, required: true },
     columns: { type: Number, required: true },
-    layout: [rowSchema]
+    layout: [rowSchema],
+    isActive: { type: Boolean, default: true }
   },
   { timestamps: true }
 );

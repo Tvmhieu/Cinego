@@ -2,6 +2,7 @@ import { Inngest } from "inngest";
 import User from "../models/User.js";
 import Booking from "../models/Booking.js";
 import Show from "../models/Show.js";
+import Room from "../models/Room.js";
 import axios from "axios";
 import Movie from "../models/Movie.js";
 
@@ -159,12 +160,16 @@ const autoAddMovies = inngest.createFunction(
             });
 
             if (!existingShow) {
-              await Show.create({
-                movie: movieId,
-                showDateTime,
-                showPrice: 250,
-                occupiedSeats: {},
-              });
+              const defaultRoom = await Room.findOne({ isActive: { $ne: false } });
+              if (defaultRoom) {
+                await Show.create({
+                  movie: movieId,
+                  room: defaultRoom._id,
+                  showDateTime,
+                  showPrice: 85000,
+                  occupiedSeats: {},
+                });
+              }
             }
           }
         }

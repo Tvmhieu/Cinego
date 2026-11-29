@@ -10,12 +10,17 @@ import bookingRouter from "./routes/bookingRoutes.js";
 import adminRouter from "./routes/adminRoutes.js";
 import userRouter from "./routes/userRoutes.js";
 import roomRouter from "./routes/roomRoutes.js";
-
+import concessionRouter from "./routes/concessionRoutes.js";
+import voucherRouter from "./routes/voucherRoutes.js";
+import Booking from "./models/Booking.js";
+import Show from "./models/Show.js";
+import { seedInitialData } from "./utils/seedData.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
 
 await connectDB();
+await seedInitialData();
 
 // Middleware
 app.use(express.json());
@@ -39,6 +44,36 @@ app.use("/api/booking", bookingRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/user", userRouter);
 app.use("/api/room", roomRouter);
+app.use("/api/concession", concessionRouter);
+app.use("/api/voucher", voucherRouter);
+
+// Fallback background cleanup for unpaid expired bookings (checks every 60s)
+setInterval(async () => {
+  try {
+    const expiredThreshold = new Date(Date.now() - 10 * 60 * 1000); // 10 minutes ago
+    const expiredBookings = await Booking.find({
+      isPaid: false,
+      isCancelled: false,
+      createdAt: { $lt: expiredThreshold },
+    });
+
+    for (const booking of expiredBookings) {
+      const show = await Show.findById(booking.show);
+      if (show) {
+        booking.bookedSeats.forEach((seat) => {
+          delete show.occupiedSeats[seat];
+        });
+        show.markModified("occupiedSeats");
+        await show.save();
+      }
+      booking.isCancelled = true;
+      booking.cancellationReason = "Quá hạn thanh toán";
+      await booking.save();
+    }
+  } catch (err) {
+    // Quietly log error
+  }
+}, 60 * 1000);
 
 
 

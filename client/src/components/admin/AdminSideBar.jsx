@@ -10,6 +10,8 @@ import {
   XIcon,
   ImagePlayIcon,
   MonitorIcon,
+  UtensilsCrossedIcon,
+  TicketPercentIcon,
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { assets } from "../../assets/assets";
@@ -30,6 +32,8 @@ const AdminSideBar = () => {
     { name: "Thêm suất chiếu", path: "/admin/add-shows", icon: PlusSquareIcon },
     { name: "DS Suất chiếu", path: "/admin/list-shows", icon: ListIcon },
     { name: "DS Vé đã đặt", path: "/admin/list-bookings", icon: ListCollapseIcon },
+    { name: "Bắp & Nước (F&B)", path: "/admin/concessions", icon: UtensilsCrossedIcon },
+    { name: "Mã Khuyến mãi", path: "/admin/vouchers", icon: TicketPercentIcon },
     { name: "Tài khoản", path: "/admin/users", icon: UsersIcon },
     { name: "Quản lý Banner", path: "/admin/banners", icon: ImagePlayIcon },
   ];

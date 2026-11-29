@@ -27,6 +27,8 @@ const ListUsers = lazy(() => import("./pages/admin/ListUsers"));
 const ScanTicket = lazy(() => import("./pages/admin/ScanTicket"));
 const ManageBanners = lazy(() => import("./pages/admin/ManageBanners"));
 const Rooms = lazy(() => import("./pages/admin/Rooms"));
+const ManageConcessions = lazy(() => import("./pages/admin/ManageConcessions"));
+const ManageVouchers = lazy(() => import("./pages/admin/ManageVouchers"));
 
 const App = () => {
   const isAdminRoute = useLocation().pathname.startsWith("/admin");
@@ -67,6 +69,8 @@ const App = () => {
             <Route path="users" element={<ListUsers />} />
             <Route path="banners" element={<ManageBanners />} />
             <Route path="rooms" element={<Rooms />} />
+            <Route path="concessions" element={<ManageConcessions />} />
+            <Route path="vouchers" element={<ManageVouchers />} />
           </Route>
         </Routes>
       </Suspense>

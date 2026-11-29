@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
 import Loading from "../components/Loading";
-import { ArrowLeft, RefreshCcw } from "lucide-react";
+import { ArrowLeft, RefreshCcw, Ticket, Utensils, Tag } from "lucide-react";
 import toast from "react-hot-toast";
 
 const PaymentQR = () => {
@@ -16,10 +16,12 @@ const PaymentQR = () => {
   const [timeLeft, setTimeLeft] = useState(0);
   const [isExpired, setIsExpired] = useState(false);
 
-  // Bank Info from ENV or Hardcoded for now
-  const BANK_ID = "MB";
-  const ACCOUNT_NO = "0346118379";
-  const ACCOUNT_NAME = "TRAN VAN MINH HIEU";
+  // Dynamic Bank Info from Server API with fallback
+  const [paymentConfig, setPaymentConfig] = useState({
+    bankId: "MB",
+    accountNo: "0346118379",
+    accountName: "TRAN VAN MINH HIEU",
+  });
 
   const fetchBooking = async () => {
     try {
@@ -30,6 +32,9 @@ const PaymentQR = () => {
 
       if (data.success) {
         setBooking(data.booking);
+        if (data.paymentConfig) {
+          setPaymentConfig(data.paymentConfig);
+        }
         if (data.booking.isPaid) {
           navigate("/payment-result?status=success&code=" + data.booking.bookingCode);
         }
@@ -46,15 +51,13 @@ const PaymentQR = () => {
   };
 
   useEffect(() => {
-    // Cuộn lên đầu trang khi vừa vào
     window.scrollTo(0, 0);
-    
     fetchBooking();
     
-    // Auto polling every 10 seconds to check payment status
+    // Auto polling every 8 seconds to check payment status
     const intervalId = setInterval(() => {
       fetchBooking();
-    }, 10000);
+    }, 8000);
 
     return () => clearInterval(intervalId);
   }, [bookingId]);
@@ -62,7 +65,7 @@ const PaymentQR = () => {
   useEffect(() => {
     if (booking && !booking.isPaid) {
       const createdAt = new Date(booking.createdAt).getTime();
-      const expireTime = createdAt + 5 * 60 * 1000;
+      const expireTime = createdAt + 10 * 60 * 1000; // 10 minutes
       
       const updateTimer = () => {
         const now = new Date().getTime();
@@ -99,15 +102,15 @@ const PaymentQR = () => {
   const amount = booking.amount;
   const content = `${booking.bookingCode}`;
   
-  // Create VietQR URL
-  const qrUrl = `https://img.vietqr.io/image/${BANK_ID}-${ACCOUNT_NO}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(ACCOUNT_NAME)}`;
+  // Create VietQR URL with dynamic payment config
+  const qrUrl = `https://img.vietqr.io/image/${paymentConfig.bankId}-${paymentConfig.accountNo}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(paymentConfig.accountName)}`;
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen px-4 py-20 mt-10 md:mt-0 relative overflow-hidden">
       {/* Background glow for ambiance */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] md:w-[600px] h-[300px] md:h-[600px] bg-primary/20 blur-[100px] md:blur-[150px] rounded-full pointer-events-none" />
 
-      <div className="relative w-full max-w-md p-6 md:p-8 bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl shadow-2xl">
+      <div className="relative w-full max-w-lg p-6 md:p-8 bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl shadow-2xl">
         <button 
           onClick={() => navigate(-1)} 
           className="flex items-center gap-2 mb-6 text-gray-400 hover:text-white transition-colors duration-300"
@@ -121,7 +124,7 @@ const PaymentQR = () => {
         {isExpired ? (
           <div className="text-center p-4 mb-6 bg-red-500/10 border border-red-500/20 rounded-xl backdrop-blur-sm">
             <h2 className="text-red-500 font-medium mb-2">Hết thời gian thanh toán!</h2>
-            <p className="text-red-400/80 text-sm">Vé của bạn đã bị hủy do quá thời gian 5 phút. Vui lòng quay lại để đặt lại vé.</p>
+            <p className="text-red-400/80 text-sm">Vé của bạn đã bị hủy do quá thời gian 10 phút. Vui lòng quay lại để đặt lại vé.</p>
           </div>
         ) : (
           <>
@@ -138,17 +141,50 @@ const PaymentQR = () => {
           </>
         )}
 
-        <div className="space-y-3 mb-8 bg-black/40 backdrop-blur-md border border-white/5 p-5 rounded-xl">
-          <div className="flex justify-between items-center">
-            <span className="text-gray-400 text-sm font-medium">Số tiền:</span>
-            <span className="text-primary font-bold text-lg md:text-xl">{amount.toLocaleString("vi-VN")} VNĐ</span>
+        {/* Breakdown details */}
+        <div className="space-y-3 mb-6 bg-black/40 backdrop-blur-md border border-white/5 p-5 rounded-2xl text-xs md:text-sm">
+          <div className="flex justify-between items-center text-gray-300">
+            <span className="flex items-center gap-1.5 text-gray-400">
+              <Ticket className="w-4 h-4 text-primary" /> Tiền vé ({booking.bookedSeats?.length} ghế):
+            </span>
+            <span className="font-medium">{((booking.seatAmount || booking.amount)).toLocaleString("vi-VN")} VNĐ</span>
           </div>
-          <div className="flex justify-between items-center">
-            <span className="text-gray-400 text-sm font-medium">Nội dung CK:</span>
-            <span className="font-mono font-medium text-white bg-white/10 px-3 py-1 rounded-lg tracking-wider border border-white/5">{content}</span>
+
+          {booking.concessions?.length > 0 && (
+            <div className="border-t border-white/5 pt-2 mt-2">
+              <span className="flex items-center gap-1.5 text-gray-400 mb-1.5">
+                <Utensils className="w-4 h-4 text-primary" /> Bắp & Nước kèm theo:
+              </span>
+              {booking.concessions.map((item, idx) => (
+                <div key={idx} className="flex justify-between items-center text-gray-300 pl-5 py-0.5 text-xs">
+                  <span>{item.name} x{item.quantity}</span>
+                  <span>{(item.price * item.quantity).toLocaleString("vi-VN")} đ</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {booking.discountAmount > 0 && (
+            <div className="flex justify-between items-center text-emerald-400 border-t border-white/5 pt-2">
+              <span className="flex items-center gap-1.5">
+                <Tag className="w-4 h-4" /> Khuyến mãi ({booking.voucher?.code}):
+              </span>
+              <span>-{(booking.discountAmount).toLocaleString("vi-VN")} VNĐ</span>
+            </div>
+          )}
+
+          <div className="flex justify-between items-center pt-3 border-t border-white/10 text-base">
+            <span className="text-white font-bold">Tổng thanh toán:</span>
+            <span className="text-primary font-black text-xl">{amount.toLocaleString("vi-VN")} VNĐ</span>
           </div>
-          <div className="text-[11px] md:text-xs text-yellow-500/90 mt-4 text-center leading-relaxed">
-            ⚠️ Bắt buộc nhập chính xác nội dung chuyển khoản để hệ thống tự động xác nhận.
+
+          <div className="flex justify-between items-center pt-2">
+            <span className="text-gray-400 font-medium">Nội dung CK:</span>
+            <span className="font-mono font-bold text-white bg-white/10 px-3 py-1 rounded-lg tracking-wider border border-white/5">{content}</span>
+          </div>
+
+          <div className="text-[11px] md:text-xs text-yellow-500/90 mt-3 text-center leading-relaxed">
+            ⚠️ Bắt buộc nhập chính xác nội dung chuyển khoản để hệ thống tự động xác nhận vé.
           </div>
         </div>
 
@@ -158,18 +194,17 @@ const PaymentQR = () => {
           className="w-full flex items-center justify-center gap-2 px-6 py-3.5 font-medium tracking-wide text-white transition-all duration-300 rounded-full bg-primary hover:bg-white hover:text-black hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary disabled:hover:text-white disabled:hover:shadow-none"
         >
           {statusLoading ? (
-            <RefreshCcw className="w-5 h-5 animate-spin" />
+            <>
+              <RefreshCcw className="w-5 h-5 animate-spin" />
+              <span>Đang kiểm tra giao dịch...</span>
+            </>
           ) : (
-            <RefreshCcw className="w-5 h-5" />
+            <>
+              <RefreshCcw className="w-5 h-5" />
+              <span>Kiểm tra trạng thái thanh toán</span>
+            </>
           )}
-          {statusLoading ? "Đang kiểm tra..." : "Kiểm tra trạng thái thanh toán"}
         </button>
-        
-        {!isExpired && (
-          <p className="text-[11px] md:text-xs text-center text-gray-500 mt-5 font-medium">
-            Hệ thống sẽ tự động cập nhật sau mỗi 10 giây nếu nhận được tiền.
-          </p>
-        )}
       </div>
     </div>
   );

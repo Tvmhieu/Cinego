@@ -298,18 +298,18 @@ const ListBookings = () => {
         
         <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
           {/* Toggle View Mode */}
-          <div className="flex bg-[#161616] p-1 border border-gray-800 rounded-lg w-full md:w-auto overflow-x-auto no-scrollbar snap-x">
+          <div className="flex bg-[#161616] p-1.5 border border-gray-800 rounded-xl w-full md:w-auto overflow-x-auto no-scrollbar snap-x">
             <button
               onClick={() => setViewMode('card')}
-              className={`flex-none md:flex-auto flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors snap-start ${viewMode === 'card' ? 'bg-[#2a2a2a] text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
+              className={`flex-none md:flex-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors snap-start min-h-[44px] ${viewMode === 'card' ? 'bg-[#2a2a2a] text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
             >
-              <LayoutGridIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> Dạng Thẻ
+              <LayoutGridIcon className="w-4 h-4" /> Dạng Thẻ
             </button>
             <button
               onClick={() => setViewMode('table')}
-              className={`flex-none md:flex-auto flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors snap-start ${viewMode === 'table' ? 'bg-[#2a2a2a] text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
+              className={`flex-none md:flex-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors snap-start min-h-[44px] ${viewMode === 'table' ? 'bg-[#2a2a2a] text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
             >
-              <TableIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> Bảng
+              <TableIcon className="w-4 h-4" /> Bảng
             </button>
           </div>
 
@@ -319,7 +319,7 @@ const ListBookings = () => {
             </div>
             <input
               type="text"
-              className="block w-full pl-10 pr-3 py-2 border border-gray-800 rounded-xl leading-5 bg-[#161616] text-gray-300 placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary sm:text-sm transition-colors"
+              className="block w-full pl-10 pr-3 py-3 md:py-2 min-h-[44px] border border-gray-800 rounded-xl leading-5 bg-[#161616] text-gray-300 placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary sm:text-sm transition-colors"
               placeholder="Tìm mã vé, khách hàng, tên phim, mã suất..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -329,7 +329,7 @@ const ListBookings = () => {
           {selectedBookings.length > 0 && (
             <button
               onClick={handleBulkCancel}
-              className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-xl transition whitespace-nowrap"
+              className="flex items-center justify-center gap-2 px-4 py-3 md:py-2 min-h-[44px] bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-xl transition whitespace-nowrap active:scale-95"
             >
               <Trash2Icon className="w-4 h-4" />
               Hủy đã chọn ({selectedBookings.length})
@@ -339,7 +339,7 @@ const ListBookings = () => {
           {showIdFilter && (
             <button 
               onClick={() => navigate('/admin/list-shows')}
-              className="flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800/50 border border-gray-700 rounded-xl hover:bg-gray-700 transition shadow-sm whitespace-nowrap"
+              className="flex items-center justify-center gap-2 px-4 py-3 md:py-2 min-h-[44px] text-sm font-medium text-gray-300 bg-gray-800/50 border border-gray-700 rounded-xl hover:bg-gray-700 transition shadow-sm whitespace-nowrap active:scale-95"
             >
               <ArrowLeftIcon className="w-4 h-4" /> DS Suất chiếu
             </button>
@@ -355,10 +355,10 @@ const ListBookings = () => {
       )}
 
       {!showIdFilter && (
-        <div className="flex gap-4 mb-6 border-b border-gray-800 pb-2">
+        <div className="flex gap-2 mb-6 border-b border-gray-800/60 pb-0 overflow-x-auto no-scrollbar snap-x">
           <button
             onClick={() => setActiveTab("upcoming")}
-            className={`pb-2 px-1 text-sm font-medium transition-colors border-b-2 ${
+            className={`py-3 px-4 min-h-[44px] min-w-fit text-sm font-medium transition-colors border-b-2 snap-start whitespace-nowrap ${
               activeTab === "upcoming" ? "border-primary text-primary" : "border-transparent text-gray-400 hover:text-white"
             }`}
           >
@@ -366,7 +366,7 @@ const ListBookings = () => {
           </button>
           <button
             onClick={() => setActiveTab("past")}
-            className={`pb-2 px-1 text-sm font-medium transition-colors border-b-2 ${
+            className={`py-3 px-4 min-h-[44px] min-w-fit text-sm font-medium transition-colors border-b-2 snap-start whitespace-nowrap ${
               activeTab === "past" ? "border-primary text-primary" : "border-transparent text-gray-400 hover:text-white"
             }`}
           >
@@ -374,7 +374,7 @@ const ListBookings = () => {
           </button>
           <button
             onClick={() => setActiveTab("cancelled")}
-            className={`pb-2 px-1 text-sm font-medium transition-colors border-b-2 ${
+            className={`py-3 px-4 min-h-[44px] min-w-fit text-sm font-medium transition-colors border-b-2 snap-start whitespace-nowrap ${
               activeTab === "cancelled" ? "border-primary text-primary" : "border-transparent text-gray-400 hover:text-white"
             }`}
           >
@@ -454,13 +454,13 @@ const ListBookings = () => {
                   </div>
                 </div>
 
-                <div className="flex justify-between items-center">
-                  <span className="text-primary font-medium text-sm">{(item.amount || 0).toLocaleString("vi-VN")} {currency}</span>
-                  <div className="flex gap-2">
+                <div className="flex justify-between items-center mt-2 pt-2">
+                  <span className="text-primary font-medium text-sm md:text-base">{(item.amount || 0).toLocaleString("vi-VN")} {currency}</span>
+                  <div className="flex flex-wrap justify-end gap-2">
                     {!item.isCancelled && (
                       <button
                         onClick={() => handleCancelBooking(item._id)}
-                        className="px-3 py-1.5 bg-red-600/10 text-red-500 border border-red-600/20 rounded-lg text-xs font-medium transition active:scale-95"
+                        className="px-4 py-2 min-h-[44px] bg-red-600/10 text-red-500 border border-red-600/20 rounded-lg text-xs md:text-sm font-medium transition active:scale-95"
                       >
                         Hủy Vé
                       </button>
@@ -468,7 +468,7 @@ const ListBookings = () => {
                     {!item.isPaid && !item.isCancelled && (
                       <button
                         onClick={() => handleConfirmPayment(item._id)}
-                        className="px-3 py-1.5 bg-green-600/20 text-green-500 border border-green-600/30 rounded-lg text-xs font-medium transition active:scale-95"
+                        className="px-4 py-2 min-h-[44px] bg-green-600/20 text-green-500 border border-green-600/30 rounded-lg text-xs md:text-sm font-medium transition active:scale-95"
                       >
                         Xác nhận TT
                       </button>
@@ -476,7 +476,7 @@ const ListBookings = () => {
                     {item.isPaid && !item.isCancelled && (
                       <button
                         onClick={() => handleCheckIn(item._id)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition border active:scale-95 ${item.isCheckedIn ? 'bg-gray-800 text-gray-300 border-gray-700' : 'bg-blue-600/20 text-blue-500 border-blue-600/30'}`}
+                        className={`px-4 py-2 min-h-[44px] rounded-lg text-xs md:text-sm font-medium transition border active:scale-95 ${item.isCheckedIn ? 'bg-gray-800 text-gray-300 border-gray-700' : 'bg-blue-600/20 text-blue-500 border-blue-600/30'}`}
                       >
                         {item.isCheckedIn ? "Hủy Soát Vé" : "Soát Vé"}
                       </button>
