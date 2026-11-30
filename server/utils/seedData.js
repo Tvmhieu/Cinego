@@ -1,8 +1,42 @@
 import Concession from "../models/Concession.js";
 import Voucher from "../models/Voucher.js";
+import User from "../models/User.js";
+import bcrypt from "bcryptjs";
 
 export const seedInitialData = async () => {
   try {
+    // 1. Seed Default Admin User
+    const adminEmail = "admin@cinego.vn";
+    const existingAdmin = await User.findOne({ email: adminEmail });
+    if (!existingAdmin) {
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash("CineGoAdmin@2026!", salt);
+      await User.create({
+        name: "CineGo Admin",
+        email: adminEmail,
+        password: hashedPassword,
+        role: "admin",
+        image: "https://ui-avatars.com/api/?name=CineGo+Admin&background=F84464&color=fff",
+      });
+      console.log("[Seed] Default Admin account created: admin@cinego.vn / CineGoAdmin@2026!");
+    } else {
+      let modified = false;
+      if (existingAdmin.role !== "admin") {
+        existingAdmin.role = "admin";
+        modified = true;
+      }
+      if (!existingAdmin.password) {
+        const salt = await bcrypt.genSalt(10);
+        existingAdmin.password = await bcrypt.hash("CineGoAdmin@2026!", salt);
+        modified = true;
+      }
+      if (modified) {
+        await existingAdmin.save();
+        console.log("[Seed] Admin account updated with password and admin role.");
+      }
+    }
+
+    // 2. Seed Concessions
     const concessionCount = await Concession.countDocuments();
     if (concessionCount === 0) {
       await Concession.insertMany([
@@ -55,6 +89,7 @@ export const seedInitialData = async () => {
       console.log("[Seed] Initial Concessions populated.");
     }
 
+    // 3. Seed Vouchers
     const voucherCount = await Voucher.countDocuments({ targetUser: null });
     if (voucherCount === 0) {
       const now = new Date();

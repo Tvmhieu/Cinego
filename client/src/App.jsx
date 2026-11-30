@@ -4,8 +4,8 @@ import { Route, Routes, useLocation } from "react-router-dom";
 import Footer from "./components/Footer";
 import { Toaster } from "react-hot-toast";
 import { useAppContext } from "./context/AppContext";
-import { SignIn } from "@clerk/clerk-react";
 import Loading from "./components/Loading";
+import AdminLogin from "./components/admin/AdminLogin";
 
 // Lazy load user pages
 const Home = lazy(() => import("./pages/Home"));
@@ -33,7 +33,7 @@ const ManageVouchers = lazy(() => import("./pages/admin/ManageVouchers"));
 
 const App = () => {
   const isAdminRoute = useLocation().pathname.startsWith("/admin");
-  const { user } = useAppContext();
+  const { user, isAdmin } = useAppContext();
 
   return (
     <>
@@ -54,12 +54,10 @@ const App = () => {
           <Route
             path="/admin/*"
             element={
-              user ? (
+              user && isAdmin ? (
                 <Layout />
               ) : (
-                <div className="flex items-center justify-center min-h-screen">
-                  <SignIn fallbackRedirectUrl={"/admin"} />
-                </div>
+                <AdminLogin />
               )
             }
           >

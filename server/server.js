@@ -2,7 +2,6 @@ import express from "express";
 import cors from "cors";
 import "dotenv/config";
 import connectDB from "./configs/db.js";
-import { clerkMiddleware } from "@clerk/express";
 import { serve } from "inngest/express";
 import { inngest, functions } from "./inngest/index.js";
 import showRouter from "./routes/showRoutes.js";
@@ -12,6 +11,7 @@ import userRouter from "./routes/userRoutes.js";
 import roomRouter from "./routes/roomRoutes.js";
 import concessionRouter from "./routes/concessionRoutes.js";
 import voucherRouter from "./routes/voucherRoutes.js";
+import authRouter from "./routes/authRoutes.js";
 import Booking from "./models/Booking.js";
 import Show from "./models/Show.js";
 import { seedInitialData } from "./utils/seedData.js";
@@ -29,15 +29,17 @@ app.use(
     origin: [
       "http://localhost:5173",
       process.env.CLIENT_URL || "https://cinego.vercel.app",
+      "https://cinego-56dg.vercel.app",
+      "https://cinego-lemon.vercel.app",
     ],
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
   }),
 );
-app.use(clerkMiddleware());
 
 // API Routes
 app.get("/", (req, res) => res.send("CineGo Server is Live!"));
+app.use("/api/auth", authRouter);
 app.use("/api/inngest", serve({ client: inngest, functions }));
 app.use("/api/show", showRouter);
 app.use("/api/booking", bookingRouter);
@@ -58,26 +60,24 @@ setInterval(async () => {
     });
 
     for (const booking of expiredBookings) {
-      const show = await Show.findById(booking.show);
-      if (show) {
-        booking.bookedSeats.forEach((seat) => {
-          delete show.occupiedSeats[seat];
-        });
-        show.markModified("occupiedSeats");
-        await show.save();
-      }
       booking.isCancelled = true;
-      booking.cancellationReason = "Quá hạn thanh toán";
+      booking.cancellationReason = "Hết hạn thanh toán (tự động hủy sau 10 phút)";
       await booking.save();
+
+      // Release occupied seats atomically
+      const unsetSeats = {};
+      booking.bookedSeats.forEach((seat) => {
+        unsetSeats[`occupiedSeats.${seat}`] = 1;
+      });
+      if (Object.keys(unsetSeats).length > 0) {
+        await Show.findByIdAndUpdate(booking.show, { $unset: unsetSeats });
+      }
     }
   } catch (err) {
-    // Quietly log error
+    console.error("Auto-cancel expired bookings error:", err.message);
   }
-}, 60 * 1000);
-
-
+}, 60000);
 
 app.listen(port, () =>
-  console.log(`server listening at http://localhost:${port}`),
+  console.log(`Server listening at http://localhost:${port}`),
 );
-

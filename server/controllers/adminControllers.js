@@ -2,7 +2,6 @@ import Booking from "../models/Booking.js";
 import Show from "../models/Show.js";
 import User from "../models/User.js";
 import Movie from "../models/Movie.js";
-import { clerkClient } from "@clerk/express";
 import mongoose from "mongoose";
 
 export const toggleMovieBanner = async (req, res) => {
@@ -193,14 +192,14 @@ export const getAllBookings = async (req, res) => {
 export const cancelShow = async (req, res) => {
   try {
     const { showId, reason } = req.body;
-    const { userId: clerkId } = req.auth();
+    const adminId = req.user?.id || req.auth?.().userId;
     
     if (!reason || reason.trim() === "") {
       return res.json({ success: false, message: "Vui lòng nhập lý do hủy suất chiếu" });
     }
 
-    const admin = await User.findOne({ clerkId });
-    const adminName = admin?.firstName ? `${admin.firstName} ${admin.lastName || ''}` : "Admin";
+    const admin = await User.findById(adminId);
+    const adminName = admin?.name || "Admin";
 
     const show = await Show.findById(showId);
     if (!show) {
@@ -232,17 +231,8 @@ export const cancelShow = async (req, res) => {
 // API to get all users and their roles
 export const getAllUsers = async (req, res) => {
   try {
-    const users = await clerkClient.users.getUserList();
-    
-    const formattedUsers = users.data.map(user => ({
-      _id: user.id,
-      name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Người dùng',
-      email: user.emailAddresses[0]?.emailAddress,
-      role: user.privateMetadata?.role || "user",
-      image: user.imageUrl,
-    }));
-    
-    res.json({ success: true, users: formattedUsers });
+    const users = await User.find().select("-password").sort({ createdAt: -1 });
+    res.json({ success: true, users });
   } catch (error) {
     console.error(error);
     res.json({ success: false, message: error.message });
@@ -258,11 +248,7 @@ export const updateUserRole = async (req, res) => {
       return res.json({ success: false, message: "Role không hợp lệ" });
     }
     
-    await clerkClient.users.updateUserMetadata(userId, {
-      privateMetadata: {
-        role: role === "admin" ? "admin" : null
-      }
-    });
+    await User.findByIdAndUpdate(userId, { role });
     
     res.json({ success: true, message: "Cập nhật quyền thành công" });
   } catch (error) {
@@ -389,11 +375,11 @@ export const adminCancelBooking = async (req, res) => {
       return res.json({ success: false, message: "Bắt buộc phải nhập lý do hủy vé" });
     }
     
-    // Clerk user info injected from auth middleware
-    const { userId } = req.auth();
-    const adminUser = await clerkClient.users.getUser(userId);
-    const adminName = `${adminUser.firstName || ''} ${adminUser.lastName || ''}`.trim() || "Admin";
-    const adminEmail = adminUser.emailAddresses[0]?.emailAddress || "Không rõ Email";
+    // Admin user info injected from auth middleware
+    const adminId = req.user?.id || req.auth?.().userId;
+    const adminUser = await User.findById(adminId);
+    const adminName = adminUser?.name || "Admin";
+    const adminEmail = adminUser?.email || "Admin";
 
     const booking = await Booking.findById(bookingId);
     if (!booking) {
@@ -429,7 +415,7 @@ export const adminCancelBooking = async (req, res) => {
 export const bulkCancelShows = async (req, res) => {
   try {
     const { showIds, reason } = req.body;
-    const { userId: clerkId } = req.auth();
+    const adminId = req.user?.id || req.auth?.().userId;
 
     if (!Array.isArray(showIds) || showIds.length === 0) {
       return res.json({ success: false, message: "Danh sách suất chiếu trống" });
@@ -439,8 +425,8 @@ export const bulkCancelShows = async (req, res) => {
       return res.json({ success: false, message: "Vui lòng nhập lý do hủy suất chiếu" });
     }
 
-    const admin = await User.findOne({ clerkId });
-    const adminName = admin?.firstName ? `${admin.firstName} ${admin.lastName || ''}` : "Admin";
+    const admin = await User.findById(adminId);
+    const adminName = admin?.name || "Admin";
 
     let cancelledCount = 0;
 
@@ -478,13 +464,13 @@ export const bulkCancelShows = async (req, res) => {
 export const bulkCancelBookings = async (req, res) => {
   try {
     const { bookingIds } = req.body;
-    const { userId: clerkId } = req.auth();
+    const adminId = req.user?.id || req.auth?.().userId;
     if (!Array.isArray(bookingIds) || bookingIds.length === 0) {
       return res.json({ success: false, message: "Danh sách vé trống" });
     }
 
-    const admin = await User.findOne({ clerkId });
-    const adminName = admin?.firstName ? `${admin.firstName} ${admin.lastName || ''}` : "Admin";
+    const admin = await User.findById(adminId);
+    const adminName = admin?.name || "Admin";
     const adminEmail = admin?.email || "N/A";
 
     let cancelledCount = 0;
