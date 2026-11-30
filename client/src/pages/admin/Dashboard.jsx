@@ -36,6 +36,9 @@ const Dashboard = () => {
 
   const [loading, setLoading] = useState(true);
   const [selectedMoviePerf, setSelectedMoviePerf] = useState(null);
+  const [period, setPeriod] = useState("month"); // "day" | "month" | "all"
+  const [selectedDay, setSelectedDay] = useState(() => new Date().toISOString().split("T")[0]);
+  const [selectedMonth, setSelectedMonth] = useState(() => new Date().toISOString().slice(0, 7));
 
   const dashboardCards = [
     {
@@ -74,7 +77,10 @@ const Dashboard = () => {
 
   const fetchDashboardData = async () => {
     try {
+      const dateParam =
+        period === "day" ? selectedDay : period === "month" ? selectedMonth : undefined;
       const { data } = await axios.get("/api/admin/dashboard", {
+        params: { period, date: dateParam },
         headers: { Authorization: `Bearer ${await getToken()}` },
       });
 
@@ -96,7 +102,7 @@ const Dashboard = () => {
     if (user) {
       fetchDashboardData();
     }
-  }, [user]);
+  }, [user, period, selectedDay, selectedMonth]);
 
   return !loading ? (
     <div className="flex flex-col animate-in fade-in duration-500 max-w-7xl mx-auto pb-10">
@@ -124,8 +130,50 @@ const Dashboard = () => {
         </div>
       </div>
 
-      <div className="mt-12 mb-6 flex items-center justify-between z-10 relative">
-        <h2 className="text-xl font-bold text-white tracking-wide">Hiệu suất theo Phim</h2>
+      <div className="mt-12 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 z-10 relative">
+        <h2 className="text-xl font-bold text-white tracking-wide">
+          Hiệu suất theo Phim (Top 10)
+        </h2>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center bg-white/5 border border-white/10 rounded-full p-1">
+            {[
+              { id: "day", label: "Theo ngày" },
+              { id: "month", label: "Theo tháng" },
+              { id: "all", label: "Tất cả" },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setPeriod(tab.id)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                  period === tab.id
+                    ? "bg-primary text-white"
+                    : "text-gray-400 hover:text-white"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {period === "day" && (
+            <input
+              type="date"
+              value={selectedDay}
+              onChange={(e) => setSelectedDay(e.target.value)}
+              className="bg-white/5 border border-white/10 rounded-full px-3.5 py-1.5 text-xs text-white focus:outline-none focus:border-primary"
+            />
+          )}
+
+          {period === "month" && (
+            <input
+              type="month"
+              value={selectedMonth}
+              onChange={(e) => setSelectedMonth(e.target.value)}
+              className="bg-white/5 border border-white/10 rounded-full px-3.5 py-1.5 text-xs text-white focus:outline-none focus:border-primary"
+            />
+          )}
+        </div>
       </div>
       
       {/* Movie Performance Chart */}

@@ -84,7 +84,23 @@ export const isAdmin = async (req, res) => {
 // API to get dashboard data
 export const getDashboardData = async (req, res) => {
   try {
-    const bookings = await Booking.find({ isPaid: true, isCancelled: false });
+    const { period = "all", date } = req.query;
+
+    const bookingQuery = { isPaid: true, isCancelled: false };
+    if (period === "day" && date) {
+      const start = new Date(`${date}T00:00:00.000Z`);
+      const end = new Date(`${date}T23:59:59.999Z`);
+      bookingQuery.createdAt = { $gte: start, $lte: end };
+    } else if (period === "month" && date) {
+      const [year, month] = date.split("-").map(Number);
+      if (year && month) {
+        const start = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0, 0));
+        const end = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999));
+        bookingQuery.createdAt = { $gte: start, $lte: end };
+      }
+    }
+
+    const bookings = await Booking.find(bookingQuery);
     const activeShows = await Show.find({
       showDateTime: { $gte: new Date() },
       isCancelled: { $ne: true }
