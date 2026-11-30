@@ -9,9 +9,6 @@ const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 const ADMIN_EMAILS = [
   "admin@cinego.vn",
   "cvb0401v@gmail.com",
-  "hoangminhyeuem1@gmail.com",
-  "trantrungchien30042004@gmail.com",
-  "minhhieuuzz@gmail.com",
 ];
 
 const generateToken = (user) => {

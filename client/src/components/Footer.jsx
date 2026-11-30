@@ -56,17 +56,6 @@ const Footer = () => {
           </div>
         </div>
       </div>
-      <p className="pt-4 text-center text-sm pb-5">
-        &copy; {new Date().getFullYear()} CineGo. Bản quyền thuộc về {" "}
-        <a
-          href="#"
-          className="underline"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Minh Hieu
-        </a>
-      </p>
     </footer>
   );
 };
