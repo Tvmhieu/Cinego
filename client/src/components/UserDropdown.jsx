@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Ticket, Shield, LogOut, ChevronDown } from "lucide-react";
+import { Ticket, TicketPercent, Shield, LogOut, ChevronDown } from "lucide-react";
 import { useAppContext } from "../context/AppContext";
 
 const UserDropdown = () => {
@@ -69,6 +69,15 @@ const UserDropdown = () => {
             >
               <Ticket className="w-4 h-4 text-primary" />
               <span>Vé của tôi</span>
+            </Link>
+
+            <Link
+              to="/vouchers"
+              onClick={() => setIsOpen(false)}
+              className="flex items-center gap-2.5 px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 rounded-xl transition-colors"
+            >
+              <TicketPercent className="w-4 h-4 text-emerald-400" />
+              <span>Kho Voucher</span>
             </Link>
 
             {isAdmin && (

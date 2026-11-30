@@ -80,6 +80,7 @@ const Navbar = () => {
               { label: "Trang chủ", path: "/" },
               { label: "Phim đang chiếu", path: "/movies" },
               { label: "Bắp & Nước", path: "/concessions" },
+              { label: "Ưu đãi", path: "/vouchers" },
             ].map((link, idx) => (
               <Link
                 key={idx}
