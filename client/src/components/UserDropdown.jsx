@@ -46,7 +46,7 @@ const UserDropdown = () => {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-3 w-64 bg-zinc-900 border border-white/10 rounded-2xl shadow-2xl p-2 z-50 text-white animate-fadeIn backdrop-blur-xl">
+        <div className="absolute right-0 mt-3 w-64 bg-[#111114] border border-white/10 rounded-2xl shadow-2xl p-2 z-50 text-white">
           {/* User brief */}
           <div className="px-3 py-2.5 border-b border-white/10">
             <div className="flex items-center gap-2">
