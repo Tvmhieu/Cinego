@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { GoogleLogin } from "@react-oauth/google";
-import { Lock, Mail, Eye, EyeOff, ShieldAlert, Sparkles } from "lucide-react";
+import { Lock, Mail, Eye, EyeOff, ShieldAlert, Sparkles, LogOut, Home, AlertOctagon } from "lucide-react";
 import { useAppContext } from "../../context/AppContext";
 import toast from "react-hot-toast";
 
 const AdminLogin = () => {
-  const { login, googleLogin } = useAppContext();
+  const { user, isAdmin, login, googleLogin, logout, navigate } = useAppContext();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -27,6 +27,53 @@ const AdminLogin = () => {
     toast.success("Đã điền tài khoản Admin test!");
   };
 
+  // Case 1: User is logged in but DOES NOT have admin rights
+  if (user && !isAdmin) {
+    return (
+      <div className="flex items-center justify-center min-h-screen px-4 bg-zinc-950 text-white">
+        <div className="w-full max-w-md p-8 bg-zinc-900/90 border border-red-500/30 rounded-3xl shadow-2xl backdrop-blur-xl relative overflow-hidden text-center">
+          <div className="absolute -top-24 -left-24 w-56 h-56 bg-red-600/20 rounded-full blur-3xl pointer-events-none" />
+
+          <div className="inline-flex p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 mb-4 animate-bounce">
+            <AlertOctagon className="w-10 h-10" />
+          </div>
+
+          <h1 className="text-2xl font-black tracking-tight text-white mb-2">
+            Từ Chối Truy Cập (403)
+          </h1>
+          <p className="text-sm text-gray-300 mb-2">
+            Bạn đang đăng nhập với tài khoản:
+          </p>
+          <div className="bg-white/5 border border-white/10 rounded-xl py-2 px-3 text-sm font-mono text-amber-400 truncate mb-4">
+            {user.email}
+          </div>
+          <p className="text-xs text-gray-400 mb-6 leading-relaxed">
+            Tài khoản này chỉ có quyền Người dùng thông thường và <strong>không được phép</strong> truy cập vào trang Quản trị hệ thống CineGo.
+          </p>
+
+          <div className="flex flex-col gap-3">
+            <button
+              onClick={() => logout()}
+              className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white font-semibold py-2.5 rounded-xl transition-all shadow-lg shadow-primary/30 cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Đăng xuất & Đổi tài khoản Admin</span>
+            </button>
+
+            <button
+              onClick={() => navigate("/")}
+              className="w-full flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 text-gray-300 font-medium py-2.5 rounded-xl transition-all border border-white/10 cursor-pointer"
+            >
+              <Home className="w-4 h-4" />
+              <span>Quay về Trang chủ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Case 2: User is NOT logged in at all -> Show Secure Admin Login Form
   return (
     <div className="flex items-center justify-center min-h-screen px-4 bg-zinc-950 text-white">
       <div className="w-full max-w-md p-8 bg-zinc-900/90 border border-white/10 rounded-3xl shadow-2xl backdrop-blur-xl relative overflow-hidden">
@@ -42,7 +89,7 @@ const AdminLogin = () => {
             <span className="text-primary">Cine</span>Go Admin
           </h1>
           <p className="text-sm text-gray-400 mt-1">
-            Cổng đăng nhập dành riêng cho Quản trị viên
+            Yêu cầu xác thực tài khoản có quyền Quản trị viên
           </p>
         </div>
 
@@ -67,7 +114,7 @@ const AdminLogin = () => {
         <div className="flex items-center gap-3 my-5">
           <div className="flex-1 h-px bg-white/10" />
           <span className="text-xs uppercase tracking-wider text-gray-400 font-medium">
-            Hoặc mật khẩu
+            Hoặc mật khẩu Admin
           </span>
           <div className="flex-1 h-px bg-white/10" />
         </div>
@@ -131,7 +178,7 @@ const AdminLogin = () => {
           <button
             type="button"
             onClick={handleQuickAdmin}
-            className="inline-flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 transition-colors bg-amber-500/10 border border-amber-500/20 px-3 py-1.5 rounded-full"
+            className="inline-flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 transition-colors bg-amber-500/10 border border-amber-500/20 px-3 py-1.5 rounded-full cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Điền nhanh Admin: admin@cinego.vn</span>
