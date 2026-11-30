@@ -61,7 +61,7 @@
 | **Database** | MongoDB, Mongoose 8 |
 | **Authentication** | JSON Web Token (`jsonwebtoken`), `bcryptjs`, Google OAuth 2.0 (`@react-oauth/google`, `google-auth-library`) |
 | **Payment Gateway** | VietQR & SePay Webhook |
-| **Media & API** | TMDB API (Thông tin phim & Poster), Cloudinary |
+| **Media & API** | TMDB API (Thông tin phim & Poster) |
 | **Deployment** | Vercel (Frontend & Backend), Git / GitHub |
 
 ---
@@ -154,10 +154,7 @@ PAYMENT_BANK_ID=MB
 PAYMENT_ACCOUNT_NO=your_bank_account_number
 PAYMENT_ACCOUNT_NAME=YOUR_ACCOUNT_NAME
 
-# Cloudinary & Inngest (nếu dùng deploy production)
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
+# Inngest (nếu dùng deploy production trên Inngest Cloud)
 INNGEST_EVENT_KEY=your_inngest_event_key
 INNGEST_SIGNING_KEY=your_inngest_signing_key
 ```
