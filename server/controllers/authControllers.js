@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { OAuth2Client } from "google-auth-library";
 import User from "../models/User.js";
+import { sendResetPasswordEmail } from "../utils/sendEmail.js";
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -249,5 +250,84 @@ export const getMe = async (req, res) => {
   } catch (error) {
     console.error("getMe error:", error);
     res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// POST /api/auth/forgot-password
+export const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.json({ success: false, message: "Vui lòng nhập email" });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const user = await User.findOne({ email: cleanEmail });
+    if (!user) {
+      return res.json({ success: false, message: "Không tìm thấy tài khoản với email này" });
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    user.resetPasswordOtp = otp;
+    user.resetPasswordExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    await user.save();
+
+    const sent = await sendResetPasswordEmail(cleanEmail, user.name, otp);
+    if (!sent) {
+      return res.json({
+        success: false,
+        message: "Không thể gửi email lúc này. Vui lòng thử lại sau.",
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Mã xác nhận 6 số đã được gửi tới email của bạn",
+    });
+  } catch (error) {
+    console.error("forgotPassword error:", error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
+// POST /api/auth/reset-password
+export const resetPassword = async (req, res) => {
+  try {
+    const { email, otp, newPassword } = req.body;
+    if (!email || !otp || !newPassword) {
+      return res.json({ success: false, message: "Vui lòng nhập đầy đủ thông tin" });
+    }
+
+    if (newPassword.length < 6) {
+      return res.json({ success: false, message: "Mật khẩu mới phải có tối thiểu 6 ký tự" });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const user = await User.findOne({
+      email: cleanEmail,
+      resetPasswordOtp: otp.trim(),
+      resetPasswordExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+      return res.json({
+        success: false,
+        message: "Mã xác nhận không đúng hoặc đã hết hạn",
+      });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    user.password = await bcrypt.hash(newPassword, salt);
+    user.resetPasswordOtp = null;
+    user.resetPasswordExpires = null;
+    await user.save();
+
+    res.json({
+      success: true,
+      message: "Đặt lại mật khẩu thành công! Bạn có thể đăng nhập ngay.",
+    });
+  } catch (error) {
+    console.error("resetPassword error:", error);
+    res.json({ success: false, message: error.message });
   }
 };

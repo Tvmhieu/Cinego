@@ -3,6 +3,11 @@ import Booking from "../models/Booking.js";
 import Show from "../models/Show.js";
 import Concession from "../models/Concession.js";
 import Voucher from "../models/Voucher.js";
+import User from "../models/User.js";
+import {
+  sendBookingConfirmationEmail,
+  sendBookingCancellationEmail,
+} from "../utils/sendEmail.js";
 
 export const createBooking = async (req, res) => {
   let reservedSeats = false;
@@ -289,6 +294,18 @@ export const sepayWebhook = async (req, res) => {
     if (parseInt(transferAmount) >= booking.amount) {
       booking.isPaid = true;
       await booking.save();
+
+      // Send confirmation email in background
+      Promise.all([
+        User.findById(booking.user),
+        Booking.findById(booking._id).populate({ path: "show", populate: { path: "movie" } }),
+      ])
+        .then(([user, fullBooking]) => {
+          if (user?.email && fullBooking) {
+            sendBookingConfirmationEmail(user.email, fullBooking);
+          }
+        })
+        .catch((err) => console.error("Confirmation email error:", err.message));
     }
 
     res.json({ success: true });
@@ -392,6 +409,18 @@ export const cancelBooking = async (req, res) => {
     booking.refundVoucher = refundCode;
     booking.refundAmount = refundAmount;
     await booking.save();
+
+    // Send cancellation email in background
+    Promise.all([
+      User.findById(userId),
+      Booking.findById(booking._id).populate({ path: "show", populate: { path: "movie" } }),
+    ])
+      .then(([user, fullBooking]) => {
+        if (user?.email && fullBooking) {
+          sendBookingCancellationEmail(user.email, fullBooking);
+        }
+      })
+      .catch((err) => console.error("Cancellation email error:", err.message));
 
     return res.json({
       success: true,
