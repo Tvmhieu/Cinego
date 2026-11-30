@@ -9,7 +9,7 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const { user, openSignIn, favouriteMovies, isAdmin } = useAppContext();
+  const { user, openSignIn, isAdmin } = useAppContext();
 
   const navigate = useNavigate();
 
@@ -80,9 +80,6 @@ const Navbar = () => {
               { label: "Trang chủ", path: "/" },
               { label: "Phim đang chiếu", path: "/movies" },
               { label: "Bắp & Nước", path: "/concessions" },
-              ...(favouriteMovies?.length > 0
-                ? [{ label: "Yêu thích", path: "/favourite" }]
-                : []),
             ].map((link, idx) => (
               <Link
                 key={idx}

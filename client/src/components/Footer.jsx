@@ -29,9 +29,6 @@ const Footer = () => {
                 <Link to="/theaters">Rạp chiếu</Link>
               </li>
               <li>
-                <Link to="/favourite">Yêu thích</Link>
-              </li>
-              <li>
                 <Link to="/contact">Liên hệ</Link>
               </li>
             </ul>
