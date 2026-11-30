@@ -10,7 +10,6 @@ import {
   SearchIcon,
   ClockIcon,
   UsersIcon,
-  SparklesIcon,
 } from "lucide-react";
 
 const ManageVouchers = () => {
@@ -207,7 +206,7 @@ const ManageVouchers = () => {
 
         <button
           onClick={handleOpenAdd}
-          className="flex items-center gap-2 px-5 py-3 bg-primary hover:bg-primary/90 text-white font-medium rounded-2xl shadow-[0_0_20px_rgba(248,69,101,0.3)] transition-all duration-300 active:scale-95 w-fit"
+          className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-dull text-white font-medium rounded-full transition-colors active:scale-95 w-fit cursor-pointer"
         >
           <PlusIcon className="w-5 h-5" />
           <span>Tạo Mã Giảm Giá</span>
@@ -227,7 +226,7 @@ const ManageVouchers = () => {
               onClick={() => setFilterStatus(tab.id)}
               className={`px-4 py-2 rounded-xl text-xs md:text-sm font-medium transition ${
                 filterStatus === tab.id
-                  ? "bg-primary text-white shadow-[0_0_15px_rgba(248,69,101,0.4)]"
+                  ? "bg-primary text-white"
                   : "bg-white/5 text-gray-400 hover:text-white hover:bg-white/10"
               }`}
             >
@@ -279,8 +278,7 @@ const ManageVouchers = () => {
                   {/* Top Bar with Code & Status */}
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2">
-                      <span className="px-3 py-1 rounded-xl bg-primary/20 text-primary border border-primary/30 font-mono font-bold text-sm tracking-wider flex items-center gap-1.5 shadow-[0_0_10px_rgba(248,69,101,0.2)]">
-                        <SparklesIcon className="w-3.5 h-3.5" />
+                      <span className="px-3 py-1 rounded-lg bg-primary/15 text-primary border border-primary/30 font-mono font-bold text-sm tracking-wider inline-flex items-center gap-1.5">
                         {voucher.code}
                       </span>
                       {isTargeted && (
@@ -557,7 +555,7 @@ const ManageVouchers = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white text-sm font-medium shadow-[0_0_15px_rgba(248,69,101,0.4)] transition"
+                  className="px-6 py-2.5 rounded-full bg-primary hover:bg-primary-dull text-white text-sm font-medium transition-colors cursor-pointer"
                 >
                   {editingVoucher ? "Lưu Thay Đổi" : "Tạo Mã"}
                 </button>

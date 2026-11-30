@@ -196,7 +196,7 @@ const ManageConcessions = () => {
 
         <button
           onClick={handleOpenAdd}
-          className="flex items-center gap-2 px-5 py-3 bg-primary hover:bg-primary/90 text-white font-medium rounded-2xl shadow-[0_0_20px_rgba(248,69,101,0.3)] transition-all duration-300 active:scale-95 w-fit"
+          className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-dull text-white font-medium rounded-full transition-colors active:scale-95 w-fit cursor-pointer"
         >
           <PlusIcon className="w-5 h-5" />
           <span>Thêm Món Mới</span>
@@ -213,7 +213,7 @@ const ManageConcessions = () => {
               onClick={() => setSelectedCategory(cat.id)}
               className={`px-4 py-2 rounded-xl text-xs md:text-sm font-medium whitespace-nowrap transition-all ${
                 selectedCategory === cat.id
-                  ? "bg-primary text-white shadow-[0_0_15px_rgba(248,69,101,0.4)]"
+                  ? "bg-primary text-white"
                   : "bg-white/5 text-gray-400 hover:text-white hover:bg-white/10"
               }`}
             >
@@ -441,7 +441,7 @@ const ManageConcessions = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white text-sm font-medium shadow-[0_0_15px_rgba(248,69,101,0.4)] transition"
+                  className="px-6 py-2.5 rounded-full bg-primary hover:bg-primary-dull text-white text-sm font-medium transition-colors cursor-pointer"
                 >
                   {editingItem ? "Lưu Thay Đổi" : "Tạo Mới"}
                 </button>

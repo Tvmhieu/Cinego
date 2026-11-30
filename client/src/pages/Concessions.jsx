@@ -5,7 +5,6 @@ import BlurCircle from "../components/BlurCircle";
 import Loading from "../components/Loading";
 import {
   UtensilsCrossedIcon,
-  SparklesIcon,
   FilmIcon,
   ArrowRightIcon,
   SearchIcon,
@@ -58,31 +57,27 @@ const Concessions = () => {
       <BlurCircle top="100px" left="50px" />
       <BlurCircle bottom="100px" right="50px" />
 
-      {/* Hero Header */}
-      <div className="relative z-10 text-center max-w-3xl mx-auto mb-12">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold uppercase tracking-widest mb-4 shadow-[0_0_15px_rgba(248,69,101,0.2)]">
-          <SparklesIcon className="w-4 h-4" />
-          Ẩm Thực Rạp Chiếu Phim
-        </div>
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-4 leading-tight">
-          BẮP RANG GIÒN RỤM & <span className="text-primary">NƯỚC NGỌT MÁT LẠNH</span>
+      {/* Header */}
+      <div className="relative z-10 max-w-6xl mx-auto mb-8">
+        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-wide">
+          Bắp & Nước
         </h1>
-        <p className="text-gray-400 text-sm sm:text-base leading-relaxed">
-          Tăng trọn vẹn cảm xúc điện ảnh với menu bắp nổ thơm lừng chuẩn vị và các combo ưu đãi siêu tiết kiệm dành riêng cho bạn.
+        <p className="text-gray-400 text-sm mt-1">
+          Chọn trước combo bắp rang và nước ngọt khi đặt vé để nhận ưu đãi tại quầy.
         </p>
       </div>
 
       {/* Category Tabs & Search */}
-      <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4 mb-10 max-w-6xl mx-auto bg-white/5 p-4 rounded-3xl border border-white/10 backdrop-blur-md">
+      <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4 mb-8 max-w-6xl mx-auto">
         <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto no-scrollbar pb-1 md:pb-0">
           {categories.map((cat) => (
             <button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all duration-300 ${
+              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer active:scale-95 ${
                 selectedCategory === cat.id
-                  ? "bg-primary text-white shadow-[0_0_20px_rgba(248,69,101,0.4)] scale-105"
-                  : "bg-white/5 text-gray-400 hover:text-white hover:bg-white/10"
+                  ? "bg-primary text-white"
+                  : "bg-white/5 text-gray-300 hover:text-white hover:bg-white/10 border border-white/5"
               }`}
             >
               {cat.label}
@@ -97,7 +92,7 @@ const Concessions = () => {
             placeholder="Tìm món, combo..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-black/40 border border-white/10 rounded-2xl text-sm text-white placeholder-gray-500 focus:outline-none focus:border-primary transition"
+            className="w-full pl-10 pr-4 py-2 bg-white/5 border border-white/10 rounded-full text-sm text-white placeholder-gray-500 focus:outline-none focus:border-primary transition-colors"
           />
         </div>
       </div>
