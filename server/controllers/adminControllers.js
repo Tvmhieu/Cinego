@@ -35,13 +35,36 @@ export const getAllMovies = async (req, res) => {
 
     const allShows = await Show.find({ movie: { $in: movies.map(m => m._id) } });
 
+    const now = new Date();
+    const in30Days = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+
     const moviesWithShows = movies.map(movie => {
-      const movieShows = allShows.filter(show => show.movie.toString() === movie._id.toString());
+      const movieShows = allShows.filter(show => show.movie.toString() === movie._id.toString() && !show.isCancelled);
       const showDates = [...new Set(movieShows.map(show => new Date(show.showDateTime).toLocaleDateString("vi-VN")))];
+
+      const upcoming30DaysCount = movieShows.filter(show => {
+        const dt = new Date(show.showDateTime);
+        return dt >= now && dt <= in30Days;
+      }).length;
+
+      let lastShowDate = null;
+      let daysSinceLastShow = null;
+      if (movieShows.length > 0) {
+        const sortedDates = movieShows
+          .map(s => new Date(s.showDateTime))
+          .sort((a, b) => b - a);
+        lastShowDate = sortedDates[0];
+        if (lastShowDate < now) {
+          daysSinceLastShow = Math.floor((now - lastShowDate) / (1000 * 60 * 60 * 24));
+        }
+      }
       
       return {
         ...movie.toObject(),
         showCount: movieShows.length,
+        upcoming30DaysCount,
+        lastShowDate,
+        daysSinceLastShow,
         showDates: showDates.length > 3 ? `${showDates.slice(0, 3).join(", ")}... (+${showDates.length - 3})` : showDates.join(", ")
       };
     });
