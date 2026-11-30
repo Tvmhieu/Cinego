@@ -101,6 +101,15 @@ Sau đó, truy cập ứng dụng Frontend trên trình duyệt thông qua link 
 
 ---
 
+### 🔑 Tài khoản Admin dùng để kiểm thử (Test Account)
+
+Dành cho việc đăng nhập và kiểm tra toàn bộ tính năng quản trị:
+- **Email:** `admin@cinego.vn`
+- **Mật khẩu:** `CineGoAdmin@2026!`
+- **Quyền hạn:** `Administrator` (Full quyền quản trị Dashboard, Phòng chiếu, Suất chiếu, Bắp nước F&B, Voucher, Soát vé).
+
+---
+
 ## ✨ Các tính năng chính
 - Xác thực người dùng bằng **Clerk** (Đăng nhập, Đăng ký, Phân quyền Admin).
 - Hiển thị danh sách Phim, thông tin chi tiết Phim, Suất chiếu đồng bộ theo TMDB API.
